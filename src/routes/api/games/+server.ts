@@ -38,7 +38,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		const row = rows[i];
 		const rowNum = i + 2; // 1-indexed + header row
 
-		const roundRaw = String(row['round'] ?? '').trim().toLowerCase();
+		// Accept 'round' or 'd' as the round column
+		const roundRaw = String(row['round'] ?? row['d'] ?? '').trim().toLowerCase();
+
+		// Skip empty rows
+		if (!roundRaw) continue;
 		let round: Round;
 		if (roundRaw === '1') round = 1;
 		else if (roundRaw === '2') round = 2;

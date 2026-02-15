@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { onMount, onDestroy } from 'svelte';
 	import Board from '$lib/components/Board.svelte';
-	import ClueDisplay from '$lib/components/ClueDisplay.svelte';
 	import Scoreboard from '$lib/components/Scoreboard.svelte';
 	import {
 		connectToGame,
@@ -16,11 +15,10 @@
 		emitDailyDoubleWager,
 		emitFinalWagers,
 		emitScoreFinal
-	} from '$lib/stores/game.js';
+	} from '$lib/stores/game.svelte.js';
 
 	let gameId = $derived(page.params.gameId);
 	let state = $derived(getGameState());
-	let showAnswer = $state(false);
 
 	// Daily double wager input
 	let ddWagerTeamId = $state('');
@@ -39,7 +37,6 @@
 	});
 
 	function handleSelectClue(clueId: number) {
-		showAnswer = false;
 		emitSelectClue(gameId, clueId);
 	}
 
@@ -49,7 +46,6 @@
 
 	function handleCorrect() {
 		emitAnswerCorrect(gameId);
-		showAnswer = false;
 	}
 
 	function handleWrong() {
@@ -58,7 +54,6 @@
 
 	function handleSkip() {
 		emitSkipClue(gameId);
-		showAnswer = false;
 	}
 
 	function handleDDWager() {
@@ -76,6 +71,7 @@
 	}
 
 	let playUrl = $derived(typeof window !== 'undefined' ? `${window.location.origin}/play/${gameId}` : '');
+	let displayUrl = $derived(typeof window !== 'undefined' ? `${window.location.origin}/host/${gameId}/display` : '');
 	let copied = $state(false);
 
 	function copyUrl() {
@@ -83,86 +79,123 @@
 		copied = true;
 		setTimeout(() => copied = false, 2000);
 	}
+
+	function openDisplay() {
+		window.open(displayUrl, 'game-display', 'popup');
+	}
 </script>
 
-<div class="min-h-screen bg-gray-950 text-white">
+<div class="noise min-h-screen bg-surface text-text-primary">
 	{#if !state}
 		<div class="flex items-center justify-center min-h-screen">
-			<p class="text-gray-400">Connecting to game...</p>
+			<p class="shimmer font-serif text-xl">Connecting to game...</p>
 		</div>
 	{:else}
 		<div class="flex h-screen">
 			<!-- Main content -->
 			<div class="flex-1 flex flex-col overflow-hidden">
 				<!-- Top bar -->
-				<div class="bg-gray-900 border-b border-gray-800 px-4 py-2 flex items-center justify-between">
+				<div class="bg-surface-raised border-b border-border px-5 py-2.5 flex items-center justify-between">
 					<div class="flex items-center gap-4">
-						<h1 class="text-yellow-400 font-bold text-lg">What Is...?</h1>
-						<span class="text-gray-500 text-sm">Round {state.round === 'final' ? 'Final' : state.round}</span>
+						<h1 class="font-display text-2xl tracking-wider text-gold-gradient">WHAT IS...?</h1>
+						<div class="h-4 w-px bg-border"></div>
+						<span class="font-mono text-xs tracking-[0.15em] text-text-muted uppercase">
+							Round {state.round === 'final' ? 'Final' : state.round}
+						</span>
 					</div>
-					<div class="flex items-center gap-2">
-						<span class="text-gray-400 text-xs truncate max-w-48">{playUrl}</span>
-						<button onclick={copyUrl} class="text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded">
+					<div class="flex items-center gap-3">
+						<button
+							onclick={openDisplay}
+							class="font-mono text-xs tracking-wide bg-board-cell/50 hover:bg-board-cell border border-border hover:border-gold-dim/30 px-3 py-1.5 rounded transition-all"
+						>
+							Open Display
+						</button>
+						<span class="font-mono text-xs text-text-muted truncate max-w-48 hidden sm:block">{playUrl}</span>
+						<button
+							onclick={copyUrl}
+							class="font-mono text-xs tracking-wide bg-surface-overlay hover:bg-board-cell/50 border border-border hover:border-gold-dim/30 px-3 py-1.5 rounded transition-all"
+						>
 							{copied ? 'Copied!' : 'Copy Link'}
 						</button>
 					</div>
 				</div>
 
 				<!-- Game area -->
-				<div class="flex-1 overflow-auto p-4">
+				<div class="flex-1 overflow-auto p-4 sm:p-6">
 					{#if state.phase === 'board'}
 						<Board board={state.board} onSelectClue={handleSelectClue} />
 
 					{:else if state.phase === 'daily-double-wager'}
-						<div class="flex flex-col items-center justify-center min-h-[60vh]">
-							<h2 class="text-4xl font-bold text-yellow-400 mb-8">Daily Double!</h2>
-							<div class="bg-gray-800 rounded-lg p-6 w-full max-w-md">
-								<label class="block text-sm text-gray-400 mb-2">Team</label>
-								<select bind:value={ddWagerTeamId} class="w-full bg-gray-700 text-white rounded px-3 py-2 mb-4">
+						<div class="flex flex-col items-center justify-center min-h-[60vh] fade-up">
+							<div class="relative mb-10">
+								<h2 class="font-display text-6xl sm:text-7xl tracking-wider text-gold-gradient">DAILY DOUBLE</h2>
+								<div class="absolute -inset-4 border border-gold-dim/20 rounded-lg -z-10"></div>
+							</div>
+							<div class="bg-surface-raised border border-border rounded-lg p-6 w-full max-w-md">
+								<label class="block font-mono text-xs tracking-wider text-text-muted uppercase mb-2">Team</label>
+								<select bind:value={ddWagerTeamId} class="w-full bg-surface-overlay border border-border text-text-primary rounded px-3 py-2.5 mb-5 font-serif focus:outline-none focus:border-gold-dim">
 									<option value="">Select team...</option>
 									{#each state.teams as team}
 										<option value={team.id}>{team.name} (${team.score.toLocaleString()})</option>
 									{/each}
 								</select>
-								<label class="block text-sm text-gray-400 mb-2">Wager</label>
-								<input type="number" bind:value={ddWager} min="0" class="w-full bg-gray-700 text-white rounded px-3 py-2 mb-4" />
-								<button onclick={handleDDWager} class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-2 rounded">
+								<label class="block font-mono text-xs tracking-wider text-text-muted uppercase mb-2">Wager</label>
+								<input type="number" bind:value={ddWager} min="0"
+									class="w-full bg-surface-overlay border border-border text-text-primary rounded px-3 py-2.5 mb-5 font-mono focus:outline-none focus:border-gold-dim" />
+								<button onclick={handleDDWager}
+									class="w-full bg-gradient-to-r from-gold-dim to-gold hover:from-gold hover:to-gold-bright text-surface font-display text-lg tracking-wider py-2.5 rounded transition-all">
 									Set Wager
 								</button>
 							</div>
 						</div>
 
 					{:else if state.phase === 'clue' || state.phase === 'buzzing' || state.phase === 'answer'}
-						<div class="relative">
+						<div class="max-w-3xl mx-auto space-y-6">
 							{#if state.activeClue}
-								<ClueDisplay clue={state.activeClue} {showAnswer} />
+								<!-- Clue text (always visible to host) -->
+								<div class="bg-surface-raised border border-border rounded-lg p-6">
+									<div class="flex items-center gap-2 mb-3">
+										<span class="font-mono text-xs tracking-[0.2em] text-text-muted uppercase">Clue</span>
+										<span class="font-mono text-xs text-gold-dim">${state.activeClue.value}</span>
+									</div>
+									<p class="font-serif text-xl leading-relaxed text-text-primary">{state.activeClue.clue_text}</p>
+								</div>
+
+								<!-- Answer (always visible to host) -->
+								<div class="bg-accent-green/5 border border-accent-green/20 rounded-lg p-6">
+									<span class="font-mono text-xs tracking-[0.2em] text-accent-green uppercase mb-3 block">Answer</span>
+									<p class="font-serif text-xl leading-relaxed text-accent-green">{state.activeClue.answer}</p>
+								</div>
 							{/if}
 
-							<!-- Host controls overlay -->
-							<div class="fixed bottom-0 left-0 right-64 bg-gray-900 border-t border-gray-800 p-4">
-								<div class="flex items-center justify-center gap-3">
+							<!-- Controls -->
+							<div class="bg-surface-raised border border-border rounded-lg p-4">
+								<div class="flex items-center justify-center gap-3 flex-wrap">
 									{#if state.phase === 'clue'}
-										<button onclick={handleEnableBuzzing} class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded font-semibold">
+										<button onclick={handleEnableBuzzing}
+											class="bg-accent-green/90 hover:bg-accent-green text-surface font-display text-sm tracking-wider px-5 py-2.5 rounded transition-all">
 											Enable Buzzing
 										</button>
 									{/if}
 
 									{#if state.buzzedTeam}
-										<span class="text-yellow-400 font-bold text-lg">{state.buzzedTeam.name} buzzed in!</span>
-										<button onclick={handleCorrect} class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded font-semibold">
+										<span class="font-display text-lg tracking-wide text-gold fade-up">{state.buzzedTeam.name} buzzed in!</span>
+										<button onclick={handleCorrect}
+											class="bg-accent-green/90 hover:bg-accent-green text-surface font-display text-sm tracking-wider px-5 py-2.5 rounded transition-all">
 											Correct
 										</button>
-										<button onclick={handleWrong} class="bg-red-600 hover:bg-red-500 px-4 py-2 rounded font-semibold">
+										<button onclick={handleWrong}
+											class="bg-accent-red/90 hover:bg-accent-red text-white font-display text-sm tracking-wider px-5 py-2.5 rounded transition-all">
 											Wrong
 										</button>
 									{:else if state.phase === 'buzzing'}
-										<span class="text-gray-400 animate-pulse">Waiting for buzz...</span>
+										<span class="shimmer font-serif text-base">Waiting for buzz...</span>
 									{/if}
 
-									<button onclick={() => showAnswer = !showAnswer} class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">
-										{showAnswer ? 'Show Clue' : 'Show Answer'}
-									</button>
-									<button onclick={handleSkip} class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">
+									<div class="h-6 w-px bg-border mx-1"></div>
+
+									<button onclick={handleSkip}
+										class="bg-surface-overlay hover:bg-board-cell/50 border border-border hover:border-gold-dim/30 font-mono text-xs tracking-wide px-4 py-2.5 rounded transition-all">
 										Skip
 									</button>
 								</div>
@@ -170,66 +203,73 @@
 						</div>
 
 					{:else if state.phase === 'final-wager'}
-						<div class="flex flex-col items-center justify-center min-h-[60vh]">
-							<h2 class="text-3xl font-bold text-yellow-400 mb-2">Final Round</h2>
+						<div class="flex flex-col items-center justify-center min-h-[60vh] fade-up">
+							<h2 class="font-display text-5xl sm:text-6xl tracking-wider text-gold-gradient mb-3">FINAL ROUND</h2>
 							{#if state.board.categories.length > 0}
-								<p class="text-xl text-gray-300 mb-8">Category: {state.board.categories[0].name}</p>
+								<p class="font-serif text-xl italic text-text-muted mb-10">{state.board.categories[0].name}</p>
 							{/if}
-							<div class="bg-gray-800 rounded-lg p-6 w-full max-w-md space-y-4">
-								<h3 class="text-sm text-gray-400 uppercase tracking-wide">Team Wagers</h3>
+							<div class="bg-surface-raised border border-border rounded-lg p-6 w-full max-w-md space-y-4">
+								<h3 class="font-mono text-xs tracking-[0.2em] text-text-muted uppercase">Team Wagers</h3>
 								{#each state.teams as team}
 									<div class="flex items-center gap-3">
-										<span class="text-white flex-1">{team.name}</span>
+										<span class="font-serif text-base text-text-primary flex-1">{team.name}</span>
 										<input
 											type="number"
 											min="0"
 											max={Math.max(team.score, 0)}
 											value={finalWagers[team.id] || 0}
 											oninput={(e) => finalWagers[team.id] = Number((e.target as HTMLInputElement).value)}
-											class="bg-gray-700 text-white rounded px-3 py-1 w-28"
+											class="bg-surface-overlay border border-border text-text-primary rounded px-3 py-1.5 w-28 font-mono text-sm focus:outline-none focus:border-gold-dim"
 										/>
 									</div>
 								{/each}
-								<button onclick={handleFinalWagers} class="w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-2 rounded mt-4">
+								<button onclick={handleFinalWagers}
+									class="w-full bg-gradient-to-r from-gold-dim to-gold hover:from-gold hover:to-gold-bright text-surface font-display text-lg tracking-wider py-2.5 rounded transition-all mt-2">
 									Show Final Clue
 								</button>
 							</div>
 						</div>
 
 					{:else if state.phase === 'final-clue'}
-						<div class="relative">
+						<div class="max-w-3xl mx-auto space-y-6">
 							{#if state.activeClue}
-								<ClueDisplay clue={state.activeClue} {showAnswer} />
+								<div class="bg-surface-raised border border-border rounded-lg p-6">
+									<span class="font-mono text-xs tracking-[0.2em] text-text-muted uppercase mb-3 block">Final Clue</span>
+									<p class="font-serif text-xl leading-relaxed text-text-primary">{state.activeClue.clue_text}</p>
+								</div>
+
+								<div class="bg-accent-green/5 border border-accent-green/20 rounded-lg p-6">
+									<span class="font-mono text-xs tracking-[0.2em] text-accent-green uppercase mb-3 block">Answer</span>
+									<p class="font-serif text-xl leading-relaxed text-accent-green">{state.activeClue.answer}</p>
+								</div>
 							{/if}
-							<div class="fixed bottom-0 left-0 right-64 bg-gray-900 border-t border-gray-800 p-4">
+
+							<div class="bg-surface-raised border border-border rounded-lg p-4">
 								<div class="flex flex-col items-center gap-4">
 									<div class="flex flex-wrap gap-3 justify-center">
 										{#each state.teams as team}
-											<label class="flex items-center gap-2 bg-gray-800 px-3 py-2 rounded cursor-pointer">
+											<label class="flex items-center gap-2 bg-surface-overlay border border-border px-3 py-2 rounded cursor-pointer hover:border-gold-dim/30 transition-colors">
 												<input
 													type="checkbox"
 													checked={finalResults[team.id] || false}
 													onchange={(e) => finalResults[team.id] = (e.target as HTMLInputElement).checked}
+													class="accent-gold"
 												/>
-												<span class="text-white">{team.name}</span>
+												<span class="font-serif text-sm text-text-primary">{team.name}</span>
 											</label>
 										{/each}
 									</div>
-									<div class="flex gap-3">
-										<button onclick={() => showAnswer = !showAnswer} class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">
-											{showAnswer ? 'Show Clue' : 'Show Answer'}
-										</button>
-										<button onclick={handleScoreFinal} class="bg-yellow-500 hover:bg-yellow-400 text-black font-bold px-6 py-2 rounded">
-											Score Final Round
-										</button>
-									</div>
+									<button onclick={handleScoreFinal}
+										class="bg-gradient-to-r from-gold-dim to-gold hover:from-gold hover:to-gold-bright text-surface font-display tracking-wider px-6 py-2.5 rounded transition-all">
+										Score Final Round
+									</button>
 								</div>
 							</div>
 						</div>
 
 					{:else if state.phase === 'final-answer'}
-						<div class="flex flex-col items-center justify-center min-h-[60vh]">
-							<h2 class="text-4xl font-bold text-yellow-400 mb-8">Game Over!</h2>
+						<div class="flex flex-col items-center justify-center min-h-[60vh] fade-up">
+							<h2 class="font-display text-6xl sm:text-7xl tracking-wider text-gold-gradient mb-10">GAME OVER</h2>
 							<div class="w-full max-w-md">
 								<Scoreboard teams={state.teams} />
 							</div>
@@ -239,8 +279,11 @@
 			</div>
 
 			<!-- Sidebar -->
-			<div class="w-64 bg-gray-900 border-l border-gray-800 p-4 overflow-auto">
+			<div class="w-64 bg-surface-raised border-l border-border p-4 overflow-auto flex flex-col gap-6">
 				<Scoreboard teams={state.teams} />
+				<div class="mt-auto pt-4 border-t border-border">
+					<p class="font-mono text-xs text-text-muted text-center">Game {gameId}</p>
+				</div>
 			</div>
 		</div>
 	{/if}

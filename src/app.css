@@ -1,1 +1,210 @@
 @import 'tailwindcss';
+
+@theme {
+	--color-board: #0a1628;
+	--color-board-cell: #1a3a6e;
+	--color-board-cell-hover: #245099;
+	--color-board-header: #0d2240;
+	--color-board-empty: #0a1628;
+	--color-gold: #d4a843;
+	--color-gold-bright: #f0c75e;
+	--color-gold-dim: #a07e30;
+	--color-surface: #0c1322;
+	--color-surface-raised: #131d30;
+	--color-surface-overlay: #1a2640;
+	--color-accent-green: #2dd4a0;
+	--color-accent-red: #f04444;
+	--color-text-primary: #e8e0d4;
+	--color-text-muted: #7a8599;
+	--color-border: #1e2d44;
+
+	--font-display: 'Bebas Neue', sans-serif;
+	--font-serif: 'Cormorant Garamond', serif;
+	--font-mono: 'IBM Plex Mono', monospace;
+}
+
+/* Base styles */
+html {
+	background-color: var(--color-surface);
+	color: var(--color-text-primary);
+}
+
+body {
+	font-family: var(--font-serif);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Noise texture overlay */
+.noise::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 9999;
+	opacity: 0.025;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 256px 256px;
+}
+
+/* Clue reveal animation */
+@keyframes clue-reveal {
+	from {
+		opacity: 0;
+		transform: scale(0.92);
+		filter: blur(8px);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+		filter: blur(0);
+	}
+}
+
+.clue-reveal {
+	animation: clue-reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Buzzer pulse animation */
+@keyframes buzzer-pulse {
+	0%, 100% { box-shadow: 0 0 0 0 rgba(240, 68, 68, 0.5); }
+	50% { box-shadow: 0 0 0 20px rgba(240, 68, 68, 0); }
+}
+
+@keyframes buzzer-glow {
+	0%, 100% { box-shadow: 0 0 30px rgba(240, 68, 68, 0.3), inset 0 -4px 12px rgba(0, 0, 0, 0.3); }
+	50% { box-shadow: 0 0 60px rgba(240, 68, 68, 0.5), inset 0 -4px 12px rgba(0, 0, 0, 0.3); }
+}
+
+.buzzer-active {
+	animation: buzzer-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes buzzer-buzzed {
+	0% { transform: scale(1); }
+	15% { transform: scale(0.9); }
+	30% { transform: scale(1.05); }
+	45% { transform: scale(0.98); }
+	60% { transform: scale(1); }
+}
+
+.buzzer-buzzed {
+	animation: buzzer-buzzed 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Board cell hover shine */
+@keyframes cell-shine {
+	from { background-position: -200% center; }
+	to { background-position: 200% center; }
+}
+
+.board-cell {
+	position: relative;
+	overflow: hidden;
+}
+
+.board-cell::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		105deg,
+		transparent 40%,
+		rgba(255, 255, 255, 0.06) 45%,
+		rgba(255, 255, 255, 0.06) 55%,
+		transparent 60%
+	);
+	background-size: 200% 100%;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.board-cell:hover::after {
+	opacity: 1;
+	animation: cell-shine 0.8s ease-out;
+}
+
+/* Daily double star burst */
+@keyframes dd-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+
+@keyframes dd-pulse {
+	0%, 100% { opacity: 0.6; }
+	50% { opacity: 1; }
+}
+
+/* Score change flash */
+@keyframes score-flash {
+	0% { color: #fff; }
+	100% { color: var(--color-gold); }
+}
+
+/* Fade-slide for status text */
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.fade-up {
+	animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gold gradient text */
+.text-gold-gradient {
+	background: linear-gradient(180deg, #f0c75e 0%, #d4a843 40%, #a07e30 100%);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+/* Decorative gold border */
+.gold-border {
+	border: 1px solid var(--color-gold-dim);
+	box-shadow: inset 0 0 0 1px rgba(212, 168, 67, 0.1);
+}
+
+/* Loading shimmer */
+@keyframes shimmer {
+	from { background-position: -200% center; }
+	to { background-position: 200% center; }
+}
+
+.shimmer {
+	background: linear-gradient(
+		90deg,
+		var(--color-text-muted) 25%,
+		var(--color-gold-dim) 50%,
+		var(--color-text-muted) 75%
+	);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	animation: shimmer 2s ease-in-out infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+	width: 6px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--color-surface);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-border);
+	border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-text-muted);
+}

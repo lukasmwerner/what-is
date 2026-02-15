@@ -30,23 +30,48 @@
 	}
 </script>
 
-<div class="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-	<div class="max-w-lg w-full">
-		<h1 class="text-4xl font-bold text-yellow-400 text-center mb-2">What Is...?</h1>
-		<p class="text-gray-400 text-center mb-8">Upload your game spreadsheet to get started</p>
+<div class="noise min-h-screen bg-surface flex items-center justify-center p-6 relative overflow-hidden">
+	<!-- Background decorative elements -->
+	<div class="absolute inset-0 overflow-hidden pointer-events-none">
+		<div class="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-board-cell/10 blur-3xl"></div>
+		<div class="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-gold/5 blur-3xl"></div>
+		<!-- Geometric lines -->
+		<div class="absolute top-0 left-1/2 -translate-x-1/2 w-px h-32 bg-gradient-to-b from-transparent via-gold-dim/30 to-transparent"></div>
+		<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-px h-32 bg-gradient-to-t from-transparent via-gold-dim/30 to-transparent"></div>
+	</div>
+
+	<div class="max-w-lg w-full relative z-10">
+		<!-- Title block -->
+		<div class="text-center mb-12">
+			<div class="inline-flex items-center gap-3 mb-4">
+				<div class="w-12 h-px bg-gradient-to-r from-transparent to-gold-dim"></div>
+				<span class="font-mono text-xs tracking-[0.3em] text-text-muted uppercase">Game Show</span>
+				<div class="w-12 h-px bg-gradient-to-l from-transparent to-gold-dim"></div>
+			</div>
+			<h1 class="font-display text-7xl sm:text-8xl tracking-wide text-gold-gradient leading-none">
+				WHAT IS
+			</h1>
+			<div class="flex items-center justify-center gap-2 mt-1">
+				<div class="w-8 h-px bg-gold-dim/50"></div>
+				<span class="font-display text-5xl sm:text-6xl tracking-wide text-gold-gradient">. . . ?</span>
+				<div class="w-8 h-px bg-gold-dim/50"></div>
+			</div>
+		</div>
 
 		<FileUpload onUpload={handleUpload} />
 
 		{#if loading}
-			<p class="text-center text-gray-400 mt-4">Creating game...</p>
+			<div class="mt-8 text-center">
+				<p class="shimmer font-serif text-lg tracking-wide">Preparing your game...</p>
+			</div>
 		{/if}
 
 		{#if errors.length > 0}
-			<div class="mt-6 bg-red-900/50 border border-red-700 rounded-lg p-4">
-				<h2 class="text-red-400 font-semibold mb-2">Import Errors</h2>
-				<ul class="text-red-300 text-sm space-y-1">
+			<div class="mt-8 gold-border rounded-lg bg-accent-red/5 p-5">
+				<h2 class="font-display text-xl tracking-wide text-accent-red mb-3">Import Errors</h2>
+				<ul class="space-y-1.5">
 					{#each errors as error}
-						<li>{error}</li>
+						<li class="text-accent-red/80 font-mono text-sm leading-relaxed">{error}</li>
 					{/each}
 				</ul>
 			</div>
