@@ -6,6 +6,10 @@ let gameState = $state<GameState | null>(null);
 let myTeam = $state<Team | null>(null);
 let connected = $state(false);
 
+// Persist join info for reconnection
+let _gameId: string | null = null;
+let _options: { teamName?: string; teamId?: string; isHost?: boolean } = {};
+
 export function getGameState() {
 	return gameState;
 }
@@ -23,11 +27,19 @@ export function connectToGame(gameId: string, options: { teamName?: string; isHo
 		socket.disconnect();
 	}
 
+	_gameId = gameId;
+	_options = { ...options };
+
 	socket = io({ transports: ['websocket', 'polling'] });
 
 	socket.on('connect', () => {
 		connected = true;
-		socket!.emit('join-game', { gameId, ...options });
+		// On reconnect, send teamId if we already have one
+		const joinPayload: Record<string, any> = { gameId: _gameId, ..._options };
+		if (myTeam) {
+			joinPayload.teamId = myTeam.id;
+		}
+		socket!.emit('join-game', joinPayload);
 	});
 
 	socket.on('disconnect', () => {
@@ -99,4 +111,6 @@ export function disconnect() {
 	gameState = null;
 	myTeam = null;
 	connected = false;
+	_gameId = null;
+	_options = {};
 }

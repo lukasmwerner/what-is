@@ -22,7 +22,7 @@
 	});
 </script>
 
-<div class="noise min-h-screen bg-board text-text-primary flex flex-col overflow-hidden">
+<div class="noise h-screen bg-board text-text-primary flex flex-col overflow-hidden">
 	{#if !state}
 		<div class="flex items-center justify-center min-h-screen">
 			<p class="shimmer font-serif text-2xl">Connecting...</p>
@@ -40,9 +40,9 @@
 			<!-- Inline scores -->
 			<div class="flex items-center gap-4">
 				{#each [...state.teams].sort((a, b) => b.score - a.score) as team}
-					<div class="flex items-center gap-2 bg-surface-overlay/50 border border-border rounded px-3 py-1.5">
-						<span class="font-serif text-sm text-text-primary">{team.name}</span>
-						<span class="font-mono text-sm font-semibold tabular-nums {team.score < 0 ? 'text-accent-red' : 'text-gold'}">
+					<div class="flex items-center gap-3 bg-surface-overlay/50 border border-border rounded px-4 py-2">
+						<span class="font-serif text-lg text-text-primary">{team.name}</span>
+						<span class="font-mono text-lg font-semibold tabular-nums {team.score < 0 ? 'text-accent-red' : 'text-gold'}">
 							${team.score.toLocaleString()}
 						</span>
 					</div>
@@ -51,9 +51,9 @@
 		</div>
 
 		<!-- Main display area -->
-		<div class="flex-1 flex items-center justify-center p-6 overflow-auto">
+		<div class="flex-1 p-4 overflow-hidden">
 			{#if state.phase === 'board'}
-				<div class="w-full max-w-7xl">
+				<div class="w-full h-full">
 					<Board board={state.board} onSelectClue={() => {}} />
 				</div>
 
@@ -68,7 +68,7 @@
 			{:else if state.phase === 'clue' || state.phase === 'buzzing' || state.phase === 'answer'}
 				<div class="w-full">
 					{#if state.activeClue}
-						<ClueDisplay clue={state.activeClue} showAnswer={false} />
+						<ClueDisplay clue={state.activeClue} showAnswer={false} large={true} />
 					{/if}
 
 					{#if state.buzzedTeam}
@@ -97,7 +97,7 @@
 			{:else if state.phase === 'final-clue'}
 				<div class="w-full">
 					{#if state.activeClue}
-						<ClueDisplay clue={state.activeClue} showAnswer={false} />
+						<ClueDisplay clue={state.activeClue} showAnswer={false} large={true} />
 					{/if}
 				</div>
 

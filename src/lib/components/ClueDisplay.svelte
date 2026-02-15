@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Clue } from '$lib/types.js';
 
-	let { clue, showAnswer = false }: { clue: Clue; showAnswer?: boolean } = $props();
+	let { clue, showAnswer = false, large = false }: { clue: Clue; showAnswer?: boolean; large?: boolean } = $props();
 
 	let content = $derived(showAnswer ? clue.answer : clue.clue_text);
 	let type = $derived(showAnswer ? clue.answer_type : clue.type);
@@ -20,7 +20,8 @@
 	{#key `${clue.id}-${showAnswer}`}
 		<div class="clue-reveal">
 			{#if type === 'TEXT'}
-				<p class="font-serif text-2xl sm:text-4xl md:text-5xl font-semibold leading-relaxed max-w-3xl text-text-primary">
+				<p class="font-serif font-semibold leading-relaxed text-text-primary
+					{large ? 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl max-w-5xl' : 'text-2xl sm:text-4xl md:text-5xl max-w-3xl'}">
 					{content}
 				</p>
 			{:else if type === 'IMAGE'}

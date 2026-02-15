@@ -29,7 +29,7 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 	});
 
 	io.on('connection', (socket) => {
-		socket.on('join-game', ({ gameId, teamName, isHost }: { gameId: string; teamName?: string; isHost?: boolean }) => {
+		socket.on('join-game', ({ gameId, teamName, teamId, isHost }: { gameId: string; teamName?: string; teamId?: string; isHost?: boolean }) => {
 			const game = getGame(gameId);
 			if (!game) {
 				socket.emit('error', { message: 'Game not found' });
@@ -43,6 +43,17 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 				socket.data.isHost = true;
 				socket.data.gameId = gameId;
 				socket.emit('game-state', state);
+			} else if (teamId) {
+				// Reconnecting with existing team ID
+				const existingTeam = state.teams.find(t => t.id === teamId);
+				if (existingTeam) {
+					socket.data.teamId = existingTeam.id;
+					socket.data.gameId = gameId;
+					socket.emit('team-joined', { team: existingTeam });
+					socket.emit('game-state', state);
+				} else {
+					socket.emit('error', { message: 'Team not found' });
+				}
 			} else if (teamName) {
 				const team = addTeam(gameId, teamName);
 				socket.data.teamId = team.id;

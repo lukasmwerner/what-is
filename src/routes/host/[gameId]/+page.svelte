@@ -123,7 +123,9 @@
 				<!-- Game area -->
 				<div class="flex-1 overflow-auto p-4 sm:p-6">
 					{#if state.phase === 'board'}
-						<Board board={state.board} onSelectClue={handleSelectClue} />
+						<div class="h-full">
+							<Board board={state.board} onSelectClue={handleSelectClue} />
+						</div>
 
 					{:else if state.phase === 'daily-double-wager'}
 						<div class="flex flex-col items-center justify-center min-h-[60vh] fade-up">
