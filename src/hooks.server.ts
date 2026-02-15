@@ -1,16 +1,11 @@
 import { setupWebSocket } from '$lib/server/websocket.js';
 import type { Handle } from '@sveltejs/kit';
 
-let wsInitialized = false;
-
 export const handle: Handle = async ({ event, resolve }) => {
-	if (!wsInitialized) {
-		// Access the underlying HTTP server from the global set by the Vite plugin
-		const httpServer = (globalThis as any).__socketServer;
-		if (httpServer) {
-			setupWebSocket(httpServer);
-			wsInitialized = true;
-		}
+	const g = globalThis as any;
+	if (!g.__wsInitialized && g.__socketServer) {
+		setupWebSocket(g.__socketServer);
+		g.__wsInitialized = true;
 	}
 	return resolve(event);
 };

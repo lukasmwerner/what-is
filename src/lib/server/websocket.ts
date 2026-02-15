@@ -24,6 +24,8 @@ export function getIO(): SocketIOServer | null {
 }
 
 export function setupWebSocket(server: HTTPServer): SocketIOServer {
+	if (io) return io;
+
 	io = new SocketIOServer(server, {
 		cors: { origin: '*' }
 	});
