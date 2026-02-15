@@ -28,6 +28,7 @@ export interface Team {
 
 export interface Game {
 	id: string;
+	host_secret: string;
 	created_at: string;
 }
 

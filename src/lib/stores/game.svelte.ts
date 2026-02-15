@@ -22,7 +22,7 @@ export function isConnected() {
 	return connected;
 }
 
-export function connectToGame(gameId: string, options: { teamName?: string; isHost?: boolean }) {
+export function connectToGame(gameId: string, options: { teamName?: string; isHost?: boolean; hostSecret?: string }) {
 	if (socket) {
 		socket.disconnect();
 	}
@@ -65,44 +65,44 @@ export function connectToGame(gameId: string, options: { teamName?: string; isHo
 	});
 }
 
-export function emitSelectClue(gameId: string, clueId: number) {
-	socket?.emit('select-clue', { gameId, clueId });
+export function emitSelectClue(clueId: number) {
+	socket?.emit('select-clue', { clueId });
 }
 
-export function emitEnableBuzzing(gameId: string) {
-	socket?.emit('enable-buzzing', { gameId });
+export function emitEnableBuzzing() {
+	socket?.emit('enable-buzzing');
 }
 
-export function emitBuzz(gameId: string, teamId: string) {
-	socket?.emit('buzz', { gameId, teamId });
+export function emitBuzz(teamId: string) {
+	socket?.emit('buzz', { teamId });
 }
 
-export function emitAnswerCorrect(gameId: string) {
-	socket?.emit('answer-correct', { gameId });
+export function emitAnswerCorrect() {
+	socket?.emit('answer-correct');
 }
 
-export function emitAnswerWrong(gameId: string) {
-	socket?.emit('answer-wrong', { gameId });
+export function emitAnswerWrong() {
+	socket?.emit('answer-wrong');
 }
 
-export function emitSkipClue(gameId: string) {
-	socket?.emit('skip-clue', { gameId });
+export function emitSkipClue() {
+	socket?.emit('skip-clue');
 }
 
-export function emitDailyDoubleWager(gameId: string, teamId: string, wager: number) {
-	socket?.emit('daily-double-wager', { gameId, teamId, wager });
+export function emitDailyDoubleWager(teamId: string, wager: number) {
+	socket?.emit('daily-double-wager', { teamId, wager });
 }
 
-export function emitFinalWagers(gameId: string, wagers: Record<string, number>) {
-	socket?.emit('final-wagers', { gameId, wagers });
+export function emitFinalWagers(wagers: Record<string, number>) {
+	socket?.emit('final-wagers', { wagers });
 }
 
-export function emitScoreFinal(gameId: string, results: Record<string, boolean>) {
-	socket?.emit('score-final', { gameId, results });
+export function emitScoreFinal(results: Record<string, boolean>) {
+	socket?.emit('score-final', { results });
 }
 
-export function emitNextRound(gameId: string) {
-	socket?.emit('next-round', { gameId });
+export function emitNextRound() {
+	socket?.emit('next-round');
 }
 
 export function disconnect() {

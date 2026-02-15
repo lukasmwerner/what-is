@@ -18,6 +18,7 @@
 	} from '$lib/stores/game.svelte.js';
 
 	let gameId = $derived(page.params.gameId);
+	let hostSecret = $derived(page.url.searchParams.get('secret') ?? '');
 	let state = $derived(getGameState());
 
 	// Daily double wager input
@@ -29,7 +30,7 @@
 	let finalResults = $state<Record<string, boolean>>({});
 
 	onMount(() => {
-		connectToGame(gameId, { isHost: true });
+		connectToGame(gameId, { isHost: true, hostSecret });
 	});
 
 	onDestroy(() => {
@@ -37,41 +38,41 @@
 	});
 
 	function handleSelectClue(clueId: number) {
-		emitSelectClue(gameId, clueId);
+		emitSelectClue(clueId);
 	}
 
 	function handleEnableBuzzing() {
-		emitEnableBuzzing(gameId);
+		emitEnableBuzzing();
 	}
 
 	function handleCorrect() {
-		emitAnswerCorrect(gameId);
+		emitAnswerCorrect();
 	}
 
 	function handleWrong() {
-		emitAnswerWrong(gameId);
+		emitAnswerWrong();
 	}
 
 	function handleSkip() {
-		emitSkipClue(gameId);
+		emitSkipClue();
 	}
 
 	function handleDDWager() {
 		if (ddWagerTeamId && ddWager > 0) {
-			emitDailyDoubleWager(gameId, ddWagerTeamId, ddWager);
+			emitDailyDoubleWager(ddWagerTeamId, ddWager);
 		}
 	}
 
 	function handleFinalWagers() {
-		emitFinalWagers(gameId, finalWagers);
+		emitFinalWagers(finalWagers);
 	}
 
 	function handleScoreFinal() {
-		emitScoreFinal(gameId, finalResults);
+		emitScoreFinal(finalResults);
 	}
 
 	let playUrl = $derived(typeof window !== 'undefined' ? `${window.location.origin}/play/${gameId}` : '');
-	let displayUrl = $derived(typeof window !== 'undefined' ? `${window.location.origin}/host/${gameId}/display` : '');
+	let displayUrl = $derived(typeof window !== 'undefined' ? `${window.location.origin}/host/${gameId}/display?secret=${hostSecret}` : '');
 	let copied = $state(false);
 
 	function copyUrl() {

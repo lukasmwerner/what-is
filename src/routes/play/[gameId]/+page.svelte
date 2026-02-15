@@ -36,7 +36,7 @@
 
 	function handleBuzz() {
 		if (myTeam) {
-			emitBuzz(gameId, myTeam.id);
+			emitBuzz(myTeam.id);
 		}
 	}
 </script>

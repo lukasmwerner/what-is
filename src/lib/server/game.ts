@@ -1,8 +1,27 @@
 import type { Clue, Team, Round, GameState, BoardState, Category } from '$lib/types.js';
-import { getCluesByGameAndRound, getTeamsByGame, markClueRevealed, updateTeamScore, addTeam as dbAddTeam } from './db.js';
+import { getCluesByGameAndRound, getTeamsByGame, markClueRevealed, updateTeamScore, addTeam as dbAddTeam, deleteOldGames } from './db.js';
 import crypto from 'crypto';
 
 const games = new Map<string, GameState>();
+const gameLastActive = new Map<string, number>();
+
+// Cleanup games older than 24 hours from DB, and evict inactive in-memory state after 2 hours
+const CLEANUP_INTERVAL = 60 * 60 * 1000; // 1 hour
+const MEMORY_EVICT_MS = 2 * 60 * 60 * 1000; // 2 hours
+const DB_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+setInterval(() => {
+	// Evict stale in-memory game states
+	const now = Date.now();
+	for (const [gameId, lastActive] of gameLastActive) {
+		if (now - lastActive > MEMORY_EVICT_MS) {
+			games.delete(gameId);
+			gameLastActive.delete(gameId);
+		}
+	}
+	// Delete old games from DB (cascades to clues and teams)
+	deleteOldGames(DB_MAX_AGE_MS);
+}, CLEANUP_INTERVAL);
 
 export function getOrCreateGameState(gameId: string): GameState {
 	let state = games.get(gameId);
@@ -10,6 +29,7 @@ export function getOrCreateGameState(gameId: string): GameState {
 		state = initGameState(gameId, 1);
 		games.set(gameId, state);
 	}
+	gameLastActive.set(gameId, Date.now());
 	return state;
 }
 

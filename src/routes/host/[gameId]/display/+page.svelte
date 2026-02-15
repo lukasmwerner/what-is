@@ -11,10 +11,11 @@
 	} from '$lib/stores/game.svelte.js';
 
 	let gameId = $derived(page.params.gameId);
+	let hostSecret = $derived(page.url.searchParams.get('secret') ?? '');
 	let state = $derived(getGameState());
 
 	onMount(() => {
-		connectToGame(gameId, { isHost: true });
+		connectToGame(gameId, { isHost: true, hostSecret });
 	});
 
 	onDestroy(() => {

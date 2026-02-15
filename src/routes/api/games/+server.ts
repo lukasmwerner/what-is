@@ -130,8 +130,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		return json({ errors }, { status: 400 });
 	}
 
-	createGame(gameId);
+	const hostSecret = crypto.randomBytes(8).toString('hex');
+	createGame(gameId, hostSecret);
 	insertCluesBatch(clues);
 
-	return json({ gameId });
+	return json({ gameId, hostSecret });
 };
