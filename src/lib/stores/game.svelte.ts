@@ -102,6 +102,10 @@ export function emitSkipClue() {
 	socket?.emit('skip-clue');
 }
 
+export function emitDismissBuzz() {
+	socket?.emit('dismiss-buzz');
+}
+
 export function emitDailyDoubleWager(teamId: string, wager: number) {
 	socket?.emit('daily-double-wager', { teamId, wager });
 }

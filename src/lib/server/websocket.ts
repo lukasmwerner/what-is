@@ -7,6 +7,7 @@ import {
 	enableBuzzing,
 	buzz,
 	recordEarlyBuzz,
+	dismissBuzz,
 	answerCorrect,
 	answerWrong,
 	skipClue,
@@ -144,6 +145,13 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 		socket.on('skip-clue', () => {
 			requireHost((gameId) => {
 				skipClue(gameId);
+				io!.to(gameId).emit('game-state', getOrCreateGameState(gameId));
+			});
+		});
+
+		socket.on('dismiss-buzz', () => {
+			requireHost((gameId) => {
+				dismissBuzz(gameId);
 				io!.to(gameId).emit('game-state', getOrCreateGameState(gameId));
 			});
 		});

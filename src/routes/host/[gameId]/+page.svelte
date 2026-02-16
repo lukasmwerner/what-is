@@ -12,6 +12,7 @@
 		emitAnswerCorrect,
 		emitAnswerWrong,
 		emitSkipClue,
+		emitDismissBuzz,
 		emitDailyDoubleWager,
 		emitFinalWagers,
 		emitScoreFinal
@@ -55,6 +56,10 @@
 
 	function handleSkip() {
 		emitSkipClue();
+	}
+
+	function handleDismissBuzz() {
+		emitDismissBuzz();
 	}
 
 	function handleDDWager() {
@@ -191,8 +196,17 @@
 											class="bg-accent-red/90 hover:bg-accent-red text-white font-display text-sm tracking-wider px-5 py-2.5 rounded transition-all">
 											Wrong
 										</button>
+										<button onclick={handleDismissBuzz}
+											class="bg-surface-overlay hover:bg-board-cell/50 border border-border hover:border-gold-dim/30 font-mono text-xs tracking-wide px-4 py-2.5 rounded transition-all">
+											Skip Player
+										</button>
 									{:else if state.phase === 'buzzing'}
 										<span class="shimmer font-serif text-base">Waiting for buzz...</span>
+										{#if state.earlyBuzzTeams.length > 0}
+											<span class="font-mono text-xs text-amber-400">
+												Locked out: {state.earlyBuzzTeams.length}
+											</span>
+										{/if}
 									{/if}
 
 									<div class="h-6 w-px bg-border mx-1"></div>

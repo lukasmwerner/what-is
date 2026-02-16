@@ -139,6 +139,15 @@ export function buzz(gameId: string, teamId: string): Team | null {
 	return team;
 }
 
+export function dismissBuzz(gameId: string): void {
+	const state = getOrCreateGameState(gameId);
+	if (!state.buzzedTeam || !state.activeClue) return;
+	state.buzzedTeam = null;
+	state.buzzingEnabled = true;
+	state.buzzingOpenedAt = Date.now();
+	state.phase = 'buzzing';
+}
+
 export function answerCorrect(gameId: string): void {
 	const state = getOrCreateGameState(gameId);
 	if (!state.activeClue || !state.buzzedTeam) return;
