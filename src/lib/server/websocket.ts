@@ -6,6 +6,7 @@ import {
 	selectClue,
 	enableBuzzing,
 	buzz,
+	recordEarlyBuzz,
 	answerCorrect,
 	answerWrong,
 	skipClue,
@@ -109,6 +110,17 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 			if (!gameId || !socket.data.teamId) return;
 			// Only allow buzzing with your own team ID
 			if (teamId !== socket.data.teamId) return;
+
+			const state = getOrCreateGameState(gameId);
+			// If buzzing isn't open yet but there's an active clue, record as early buzz
+			if (!state.buzzingEnabled && state.activeClue && !state.buzzedTeam) {
+				const recorded = recordEarlyBuzz(gameId, teamId);
+				if (recorded) {
+					socket.emit('early-buzz');
+				}
+				return;
+			}
+
 			const team = buzz(gameId, teamId);
 			if (team) {
 				io!.to(gameId).emit('game-state', getOrCreateGameState(gameId));

@@ -5,6 +5,7 @@ let socket: Socket | null = null;
 let gameState = $state<GameState | null>(null);
 let myTeam = $state<Team | null>(null);
 let connected = $state(false);
+let earlyBuzzed = $state(false);
 
 // Persist join info for reconnection
 let _gameId: string | null = null;
@@ -20,6 +21,10 @@ export function getMyTeam() {
 
 export function isConnected() {
 	return connected;
+}
+
+export function getEarlyBuzzed() {
+	return earlyBuzzed;
 }
 
 export function connectToGame(gameId: string, options: { teamName?: string; isHost?: boolean; hostSecret?: string }) {
@@ -47,7 +52,15 @@ export function connectToGame(gameId: string, options: { teamName?: string; isHo
 	});
 
 	socket.on('game-state', (state: GameState) => {
+		// Reset early buzz flag when returning to board or new clue
+		if (state.phase === 'board') {
+			earlyBuzzed = false;
+		}
 		gameState = state;
+	});
+
+	socket.on('early-buzz', () => {
+		earlyBuzzed = true;
 	});
 
 	socket.on('team-joined', ({ team }: { team: Team }) => {

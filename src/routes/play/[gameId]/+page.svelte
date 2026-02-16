@@ -7,6 +7,7 @@
 		disconnect,
 		getGameState,
 		getMyTeam,
+		getEarlyBuzzed,
 		emitBuzz
 	} from '$lib/stores/game.svelte.js';
 
@@ -30,8 +31,31 @@
 	let isBuzzingEnabled = $derived(state?.buzzingEnabled ?? false);
 	let iBuzzed = $derived(state?.buzzedTeam?.id === myTeam?.id);
 	let someoneBuzzed = $derived(state?.buzzedTeam != null);
+	let didEarlyBuzz = $derived(getEarlyBuzzed());
 	let myScore = $derived(
 		myTeam ? (state?.teams.find(t => t.id === myTeam!.id)?.score ?? 0) : 0
+	);
+
+	// Am I locked out? Early buzzed + buzzing just opened + within 250ms window
+	let isLockedOut = $state(false);
+	let lockoutTimer: ReturnType<typeof setTimeout> | null = null;
+
+	$effect(() => {
+		if (isBuzzingEnabled && didEarlyBuzz && myTeam && state?.earlyBuzzTeams?.includes(myTeam.id)) {
+			isLockedOut = true;
+			lockoutTimer = setTimeout(() => {
+				isLockedOut = false;
+			}, 250);
+		}
+		if (!isBuzzingEnabled && !someoneBuzzed) {
+			isLockedOut = false;
+			if (lockoutTimer) clearTimeout(lockoutTimer);
+		}
+	});
+
+	// Allow pressing buzzer during 'clue' phase (before buzzing opens) to detect early buzz
+	let canEarlyBuzz = $derived(
+		!!(state?.phase === 'clue' && !didEarlyBuzz && !isBuzzingEnabled && !someoneBuzzed)
 	);
 
 	function handleBuzz() {
@@ -94,17 +118,23 @@
 			<Buzzer
 				enabled={isBuzzingEnabled}
 				buzzed={iBuzzed}
+				lockedOut={isLockedOut}
+				{canEarlyBuzz}
 				onBuzz={handleBuzz}
 			/>
 
 			<!-- Status -->
 			<div class="text-center h-8">
-				{#if someoneBuzzed && !iBuzzed}
+				{#if isLockedOut}
+					<p class="font-display text-lg tracking-wider text-amber-400 fade-up">Locked out!</p>
+				{:else if someoneBuzzed && !iBuzzed}
 					<p class="font-serif text-base text-accent-red fade-up">{state.buzzedTeam?.name} buzzed in first</p>
 				{:else if iBuzzed}
 					<p class="font-display text-lg tracking-wider text-gold fade-up">You buzzed in!</p>
 				{:else if isBuzzingEnabled}
 					<p class="font-display text-lg tracking-wider text-accent-green animate-pulse">Buzz now!</p>
+				{:else if didEarlyBuzz}
+					<p class="font-serif text-sm text-amber-400 italic">Too early! You'll be locked out briefly.</p>
 				{:else if state.phase === 'board'}
 					<p class="font-serif text-sm text-text-muted italic">Waiting for the host to select a clue...</p>
 				{:else}

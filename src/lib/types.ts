@@ -51,5 +51,7 @@ export interface GameState {
 	buzzingEnabled: boolean;
 	buzzedTeam: Team | null;
 	dailyDoubleWager: number | null;
+	earlyBuzzTeams: string[];
+	buzzingOpenedAt: number | null;
 	phase: 'board' | 'clue' | 'buzzing' | 'answer' | 'daily-double-wager' | 'final-wager' | 'final-clue' | 'final-answer';
 }

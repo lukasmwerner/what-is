@@ -49,6 +49,8 @@ function initGameState(gameId: string, round: Round): GameState {
 		buzzingEnabled: false,
 		buzzedTeam: null,
 		dailyDoubleWager: null,
+		earlyBuzzTeams: [],
+		buzzingOpenedAt: null,
 		phase: 'board'
 	};
 }
@@ -102,12 +104,31 @@ export function enableBuzzing(gameId: string): void {
 	const state = getOrCreateGameState(gameId);
 	state.buzzingEnabled = true;
 	state.buzzedTeam = null;
+	state.buzzingOpenedAt = Date.now();
 	state.phase = 'buzzing';
+}
+
+const LOCKOUT_MS = 250;
+
+export function recordEarlyBuzz(gameId: string, teamId: string): boolean {
+	const state = getOrCreateGameState(gameId);
+	if (!state.activeClue || state.buzzingEnabled || state.buzzedTeam) return false;
+	if (!state.earlyBuzzTeams.includes(teamId)) {
+		state.earlyBuzzTeams.push(teamId);
+	}
+	return true;
 }
 
 export function buzz(gameId: string, teamId: string): Team | null {
 	const state = getOrCreateGameState(gameId);
 	if (!state.buzzingEnabled || state.buzzedTeam) return null;
+
+	// Enforce lockout for early buzzers
+	if (state.earlyBuzzTeams.includes(teamId) && state.buzzingOpenedAt) {
+		if (Date.now() - state.buzzingOpenedAt < LOCKOUT_MS) {
+			return null;
+		}
+	}
 
 	const team = state.teams.find(t => t.id === teamId);
 	if (!team) return null;
@@ -231,6 +252,8 @@ function resetClueState(state: GameState): void {
 	state.buzzedTeam = null;
 	state.buzzingEnabled = false;
 	state.dailyDoubleWager = null;
+	state.earlyBuzzTeams = [];
+	state.buzzingOpenedAt = null;
 	state.phase = 'board';
 }
 
