@@ -14,6 +14,7 @@
 		emitSkipClue,
 		emitDismissBuzz,
 		emitAdjustScore,
+		emitHoverClue,
 		emitDailyDoubleWager,
 		emitFinalWagers,
 		emitScoreFinal
@@ -151,7 +152,7 @@
 				<div class="flex-1 overflow-auto p-4 sm:p-6">
 					{#if state.phase === 'board'}
 						<div class="h-full">
-							<Board board={state.board} onSelectClue={handleSelectClue} />
+							<Board board={state.board} onSelectClue={handleSelectClue} onHoverClue={emitHoverClue} />
 						</div>
 
 					{:else if state.phase === 'daily-double-wager'}

@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { BoardState } from '$lib/types.js';
 
-	let { board, onSelectClue }: { board: BoardState; onSelectClue: (clueId: number) => void } = $props();
+	let { board, onSelectClue, hoveredClueId = null, onHoverClue }: {
+		board: BoardState;
+		onSelectClue: (clueId: number) => void;
+		hoveredClueId?: number | null;
+		onHoverClue?: (clueId: number | null) => void;
+	} = $props();
 
 	let values = $derived(
 		board.round === 1
@@ -33,10 +38,15 @@
 							<div class="bg-board-empty border border-board-cell/10"></div>
 						{:else}
 							<button
-								class="board-cell bg-board-cell hover:bg-board-cell-hover border border-board-cell/30 hover:border-gold-dim/30
-									text-center cursor-pointer flex items-center justify-center
-									transition-all duration-200 active:scale-95"
+								class="board-cell border text-center cursor-pointer flex items-center justify-center
+									transition-all duration-200 active:scale-95
+									{hoveredClueId === clue.id
+										? 'bg-board-cell-hover border-gold-dim/30 scale-[1.02] cell-highlighted'
+										: 'bg-board-cell hover:bg-board-cell-hover border-board-cell/30 hover:border-gold-dim/30'
+									}"
 								onclick={() => onSelectClue(clue.id)}
+								onmouseenter={() => onHoverClue?.(clue.id)}
+								onmouseleave={() => onHoverClue?.(null)}
 							>
 								<span class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl tracking-wide text-gold-gradient">
 									${value}

@@ -99,6 +99,12 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 			});
 		});
 
+		socket.on('hover-clue', ({ clueId }: { clueId: number | null }) => {
+			requireHost((gameId) => {
+				socket.to(gameId).emit('hover-clue', { clueId });
+			});
+		});
+
 		socket.on('enable-buzzing', () => {
 			requireHost((gameId) => {
 				enableBuzzing(gameId);

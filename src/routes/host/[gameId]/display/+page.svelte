@@ -7,12 +7,14 @@
 	import {
 		connectToGame,
 		disconnect,
-		getGameState
+		getGameState,
+		getHoveredClueId
 	} from '$lib/stores/game.svelte.js';
 
 	let gameId = $derived(page.params.gameId);
 	let hostSecret = $derived(page.url.searchParams.get('secret') ?? '');
 	let state = $derived(getGameState());
+	let hoveredClueId = $derived(getHoveredClueId());
 
 	onMount(() => {
 		connectToGame(gameId, { isHost: true, hostSecret });
@@ -55,7 +57,7 @@
 		<div class="flex-1 p-4 overflow-hidden">
 			{#if state.phase === 'board'}
 				<div class="w-full h-full">
-					<Board board={state.board} onSelectClue={() => {}} />
+					<Board board={state.board} onSelectClue={() => {}} {hoveredClueId} />
 				</div>
 
 			{:else if state.phase === 'daily-double-wager'}

@@ -6,6 +6,7 @@ let gameState = $state<GameState | null>(null);
 let myTeam = $state<Team | null>(null);
 let connected = $state(false);
 let earlyBuzzed = $state(false);
+let hoveredClueId = $state<number | null>(null);
 
 // Persist join info for reconnection
 let _gameId: string | null = null;
@@ -25,6 +26,10 @@ export function isConnected() {
 
 export function getEarlyBuzzed() {
 	return earlyBuzzed;
+}
+
+export function getHoveredClueId() {
+	return hoveredClueId;
 }
 
 export function connectToGame(gameId: string, options: { teamName?: string; isHost?: boolean; hostSecret?: string }) {
@@ -73,6 +78,10 @@ export function connectToGame(gameId: string, options: { teamName?: string; isHo
 		}
 	});
 
+	socket.on('hover-clue', ({ clueId }: { clueId: number | null }) => {
+		hoveredClueId = clueId;
+	});
+
 	socket.on('error', ({ message }: { message: string }) => {
 		console.error('Game error:', message);
 	});
@@ -108,6 +117,10 @@ export function emitDismissBuzz() {
 
 export function emitAdjustScore(teamId: string, newScore: number) {
 	socket?.emit('adjust-score', { teamId, newScore });
+}
+
+export function emitHoverClue(clueId: number | null) {
+	socket?.emit('hover-clue', { clueId });
 }
 
 export function emitDailyDoubleWager(teamId: string, wager: number) {
