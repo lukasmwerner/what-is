@@ -148,6 +148,14 @@ export function dismissBuzz(gameId: string): void {
 	state.phase = 'buzzing';
 }
 
+export function adjustScore(gameId: string, teamId: string, newScore: number): void {
+	const state = getOrCreateGameState(gameId);
+	const team = state.teams.find(t => t.id === teamId);
+	if (!team) return;
+	team.score = newScore;
+	updateTeamScore(team.id, team.score);
+}
+
 export function answerCorrect(gameId: string): void {
 	const state = getOrCreateGameState(gameId);
 	if (!state.activeClue || !state.buzzedTeam) return;

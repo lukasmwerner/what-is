@@ -106,6 +106,10 @@ export function emitDismissBuzz() {
 	socket?.emit('dismiss-buzz');
 }
 
+export function emitAdjustScore(teamId: string, newScore: number) {
+	socket?.emit('adjust-score', { teamId, newScore });
+}
+
 export function emitDailyDoubleWager(teamId: string, wager: number) {
 	socket?.emit('daily-double-wager', { teamId, wager });
 }

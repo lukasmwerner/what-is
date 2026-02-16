@@ -13,6 +13,7 @@
 		emitAnswerWrong,
 		emitSkipClue,
 		emitDismissBuzz,
+		emitAdjustScore,
 		emitDailyDoubleWager,
 		emitFinalWagers,
 		emitScoreFinal
@@ -60,6 +61,26 @@
 
 	function handleDismissBuzz() {
 		emitDismissBuzz();
+	}
+
+	// Score editing
+	let editingTeamId = $state<string | null>(null);
+	let editScore = $state(0);
+
+	function startEditScore(teamId: string, currentScore: number) {
+		editingTeamId = teamId;
+		editScore = currentScore;
+	}
+
+	function saveScore() {
+		if (editingTeamId !== null) {
+			emitAdjustScore(editingTeamId, editScore);
+			editingTeamId = null;
+		}
+	}
+
+	function cancelEdit() {
+		editingTeamId = null;
 	}
 
 	function handleDDWager() {
@@ -297,7 +318,63 @@
 
 			<!-- Sidebar -->
 			<div class="w-64 bg-surface-raised border-l border-border p-4 overflow-auto flex flex-col gap-6">
-				<Scoreboard teams={state.teams} />
+				<!-- Editable scoreboard -->
+				<div class="space-y-3">
+					<div class="flex items-center gap-2">
+						<div class="w-6 h-px bg-gold-dim/40"></div>
+						<h2 class="font-display text-sm tracking-[0.25em] text-text-muted uppercase">Scores</h2>
+						<div class="flex-1 h-px bg-gold-dim/20"></div>
+					</div>
+
+					{#each [...state.teams].sort((a, b) => b.score - a.score) as team, i}
+						<div class="group bg-surface-raised border border-border rounded px-3 py-2 transition-colors hover:border-gold-dim/20">
+							{#if editingTeamId === team.id}
+								<div class="flex items-center gap-2 w-full">
+									<span class="font-serif text-sm text-text-primary truncate flex-1">{team.name}</span>
+									<input
+										type="number"
+										bind:value={editScore}
+										onkeydown={(e) => { if (e.key === 'Enter') saveScore(); if (e.key === 'Escape') cancelEdit(); }}
+										class="w-20 bg-surface-overlay border border-gold-dim/50 text-text-primary rounded px-2 py-1 font-mono text-xs text-right focus:outline-none"
+									/>
+									<button onclick={saveScore} class="text-accent-green text-xs font-mono">OK</button>
+									<button onclick={cancelEdit} class="text-text-muted text-xs font-mono">X</button>
+								</div>
+							{:else}
+								<div class="flex items-center justify-between">
+									<div class="flex items-center gap-2 min-w-0">
+										<span class="font-mono text-xs text-text-muted w-4">{i + 1}</span>
+										<span class="font-serif text-sm text-text-primary truncate">{team.name}</span>
+									</div>
+									<button
+										onclick={() => startEditScore(team.id, team.score)}
+										class="font-mono text-sm font-semibold tabular-nums ml-3 {team.score < 0 ? 'text-accent-red' : 'text-gold'} hover:underline cursor-pointer"
+										title="Click to edit score"
+									>
+										${team.score.toLocaleString()}
+									</button>
+								</div>
+								<div class="flex items-center justify-end gap-1 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+									<button
+										onclick={() => emitAdjustScore(team.id, team.score - (state?.activeClue?.value ?? 200))}
+										class="bg-surface-overlay hover:bg-accent-red/20 border border-border hover:border-accent-red/30 text-text-muted hover:text-accent-red font-mono text-xs w-6 h-6 rounded flex items-center justify-center transition-all"
+										title="Subtract {state?.activeClue?.value ?? 200}"
+									>&minus;</button>
+									<span class="font-mono text-[10px] text-text-muted tabular-nums px-1">{state?.activeClue?.value ?? 200}</span>
+									<button
+										onclick={() => emitAdjustScore(team.id, team.score + (state?.activeClue?.value ?? 200))}
+										class="bg-surface-overlay hover:bg-accent-green/20 border border-border hover:border-accent-green/30 text-text-muted hover:text-accent-green font-mono text-xs w-6 h-6 rounded flex items-center justify-center transition-all"
+										title="Add {state?.activeClue?.value ?? 200}"
+									>+</button>
+								</div>
+							{/if}
+						</div>
+					{/each}
+
+					{#if state.teams.length === 0}
+						<p class="font-serif text-sm text-text-muted italic text-center py-4">Waiting for teams...</p>
+					{/if}
+				</div>
 				<div class="mt-auto pt-4 border-t border-border">
 					<p class="font-mono text-xs text-text-muted text-center">Game {gameId}</p>
 				</div>

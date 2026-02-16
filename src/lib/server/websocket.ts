@@ -8,6 +8,7 @@ import {
 	buzz,
 	recordEarlyBuzz,
 	dismissBuzz,
+	adjustScore,
 	answerCorrect,
 	answerWrong,
 	skipClue,
@@ -152,6 +153,13 @@ export function setupWebSocket(server: HTTPServer): SocketIOServer {
 		socket.on('dismiss-buzz', () => {
 			requireHost((gameId) => {
 				dismissBuzz(gameId);
+				io!.to(gameId).emit('game-state', getOrCreateGameState(gameId));
+			});
+		});
+
+		socket.on('adjust-score', ({ teamId, newScore }: { teamId: string; newScore: number }) => {
+			requireHost((gameId) => {
+				adjustScore(gameId, teamId, newScore);
 				io!.to(gameId).emit('game-state', getOrCreateGameState(gameId));
 			});
 		});
